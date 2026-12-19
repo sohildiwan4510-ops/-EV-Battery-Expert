@@ -29,8 +29,33 @@ jobs:
       - name: Run tests and build APK
         run: gradle testDebugUnitTest assembleDebug
 
-      - name: Verify APK
-        run: test -s app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK package
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/debug/app-debug.apk"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          test -s "$apk"
+          test -n "$sdk_root"
+
+          build_tools="$(find "$sdk_root/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
+          test -n "$build_tools"
+          "$build_tools/apksigner" verify --verbose --print-certs "$apk"
+          "$build_tools/zipalign" -c -v 4 "$apk"
+
+          badging="$("$build_tools/aapt" dump badging "$apk")"
+          printf '%s\n' "$badging"
+          grep -Fq "package: name='com.evbatteryexpert.app'" <<< "$badging"
+          grep -Fq "sdkVersion:'23'" <<< "$badging"
+          grep -Fq "targetSdkVersion:'35'" <<< "$badging"
+          grep -Fq "application-label:'EV Battery Expert'" <<< "$badging"
+          grep -Fq "launchable-activity: name='com.evbatteryexpert.app.MainActivity'" <<< "$badging"
+
+          if unzip -Z1 "$apk" | grep -qE '^lib/[^/]+/[^/]+\.so$'; then
+            echo "Native libraries are present; verify their ABI directories before publishing."
+            unzip -Z1 "$apk" | grep -E '^lib/[^/]+/[^/]+\.so$'
+            exit 1
+          fi
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
