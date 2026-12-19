@@ -39,8 +39,10 @@ jobs:
           cached_key=".github/ci-cache/android-debug.keystore"
           mkdir -p "$HOME/.android" "$(dirname "$cached_key")"
           if [[ -f "$cached_key" ]]; then
+            echo "Using restored repository debug keystore."
             cp "$cached_key" "$key"
           elif [[ ! -f "$key" ]]; then
+            echo "Creating repository debug keystore."
             keytool -genkeypair -noprompt \
               -keystore "$key" \
               -storetype JKS \
@@ -77,6 +79,15 @@ jobs:
           test -n "$build_tools"
           "$build_tools/apksigner" verify --verbose --print-certs "$apk"
           "$build_tools/zipalign" -c -v 4 "$apk"
+
+          keystore_cert="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" \
+            -storetype JKS -storepass android -alias androiddebugkey |
+            awk -F': ' '/SHA256: / { gsub(":", "", $2); print tolower($2) }')"
+          apk_cert="$("$build_tools/apksigner" verify --print-certs "$apk" |
+            awk -F': ' '/Signer #1 certificate SHA-256 digest:/ { print tolower($2) }')"
+          printf 'Debug keystore certificate: %s\nAPK signer certificate: %s\n' "$keystore_cert" "$apk_cert"
+          test -n "$keystore_cert"
+          test "$keystore_cert" = "$apk_cert"
 
           badging="$("$build_tools/aapt" dump badging "$apk")"
           printf '%s\n' "$badging"
