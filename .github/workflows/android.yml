@@ -77,14 +77,15 @@ jobs:
 
           build_tools="$(find "$sdk_root/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           test -n "$build_tools"
-          "$build_tools/apksigner" verify --verbose --print-certs "$apk"
+          signing_report="$("$build_tools/apksigner" verify --verbose --print-certs "$apk")"
+          printf '%s\n' "$signing_report"
           "$build_tools/zipalign" -c -v 4 "$apk"
 
           keystore_cert="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" \
             -storetype JKS -storepass android -alias androiddebugkey |
             awk -F': ' '/SHA256: / { gsub(":", "", $2); print tolower($2) }')"
-          apk_cert="$("$build_tools/apksigner" verify --print-certs "$apk" |
-            awk -F': ' '/Signer #1 certificate SHA-256 digest:/ { print tolower($2) }')"
+          apk_cert="$(awk -F': ' '/V2 Signer: certificate SHA-256 digest:/ { print tolower($2) }' \
+            <<< "$signing_report")"
           printf 'Debug keystore certificate: %s\nAPK signer certificate: %s\n' "$keystore_cert" "$apk_cert"
           test -n "$keystore_cert"
           test "$keystore_cert" = "$apk_cert"

@@ -15,6 +15,16 @@ android {
         versionName = "1.0"
     }
 
+    val ciDebugKeystore = rootProject.file(".github/ci-cache/android-debug.keystore")
+    if (ciDebugKeystore.isFile) {
+        signingConfigs.getByName("debug") {
+            storeFile = ciDebugKeystore
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
