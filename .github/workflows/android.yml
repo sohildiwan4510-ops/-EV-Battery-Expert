@@ -89,6 +89,11 @@ jobs:
           printf 'Debug keystore certificate: %s\nAPK signer certificate: %s\n' "$keystore_cert" "$apk_cert"
           test -n "$keystore_cert"
           test "$keystore_cert" = "$apk_cert"
+          expected_cert="4546747ab68e6e610d94bbfbd562512f8f930f4bb4a3a48064d8df9e06665403"
+          if [[ "$keystore_cert" != "$expected_cert" ]]; then
+            echo "Refusing to publish an APK signed with a different debug certificate."
+            exit 1
+          fi
 
           badging="$("$build_tools/aapt" dump badging "$apk")"
           printf '%s\n' "$badging"
