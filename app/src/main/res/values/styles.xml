@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.EVBatteryExpert.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/launcher_background</item>
+    </style>
+
+    <style name="Theme.EVBatteryExpert" parent="Theme.EVBatteryExpert.Base" />
+</resources>
