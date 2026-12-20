@@ -21,10 +21,13 @@ class BatteryErrorCatalogTest {
             "Over Voltage" to "over-voltage",
             "Delta V" to "delta-v",
             "Delta T" to "delta-t",
+            "Delta B" to "delta-b",
             "BMS Fault" to "bms-error",
             "IMD Fault" to "imd-insulation",
             "Capacity Failure" to "capacity-low",
-            "SOC Error" to "soc-error"
+            "SOC Error" to "soc-error",
+            "Temperature NTC" to "temperature-ntc",
+            "EOL testing" to "eol-testing"
         )
 
         expectedByQuery.forEach { (query, expectedId) ->
