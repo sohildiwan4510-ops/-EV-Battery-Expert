@@ -19,6 +19,10 @@
             </intent-filter>
 
         </activity>
+
+        <activity
+            android:name=".BatteryTopicActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

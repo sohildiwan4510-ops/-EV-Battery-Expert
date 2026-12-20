@@ -1,18 +1,30 @@
-# -EV-Battery-Expert
-: EV Battery Expert Android App
+# EV Battery Expert
 
-## Offline battery error search
+An offline Android reference for practical EV battery topics. Search in English,
+Gujarati, or Hindi by topic, fault code, machine name, abbreviation, or keyword;
+open a result for structured explanations, inspection guidance, illustrative
+readings, interpretation, troubleshooting, validation, and safety notes.
 
-The app includes an offline reference for EOL (end-of-line) testing, under
-voltage, over voltage, Delta V, Delta T, Delta B, BMS, IMD/insulation, SOC,
-capacity failure, and temperature/NTC topics. Search by a topic, abbreviation,
-or partial keyword, then tap a result for its meaning, causes, checking
-procedure, troubleshooting, corrective actions, and safety precautions.
-English, Gujarati, and Hindi are available from the language selector.
+## Topics
 
-The catalog is general guidance, not a manufacturer-specific fault-code
-decoder. Fault-code meanings and all voltage or temperature limits vary by
-battery and vehicle. Use the applicable cell datasheet and battery/vehicle
-specifications, and contact a qualified EV technician for electrical testing.
-Never open a battery pack, bypass BMS/IMD protections, or probe energized
-circuits.
+- LFP and NMC chemistry; cell, charge, and cut-off voltage
+- Series/parallel configuration, pack arithmetic, and BMS selection/protection
+- Under/over-voltage, Delta V/Delta B, Delta T/NTC, SOC, capacity, and BMS faults
+- IMD/insulation faults and end-of-line (EOL) testing
+- Enclosure air-leak testing and Neware cycle-test/channel troubleshooting
+- Cell ageing, sorting, module/pack assembly, and Brilliance Technology ageing
+  machine calibration
+
+## Limits and safety
+
+Numerical readings in the app are labelled illustrative examples, not universal
+limits, settings, or pass/fail criteria. Use the exact cell datasheet, pack and
+vehicle specifications, approved test procedure, and current equipment manual
+for the model being serviced. The app does not supply manufacturer-specific
+calibration or production acceptance limits where authoritative documentation
+is unavailable.
+
+Do not open a battery pack, probe energized high-voltage circuits, bypass BMS or
+IMD protection, or pressurize an enclosure outside its approved test procedure.
+Cell assembly, high-voltage diagnosis, cycler operation, and machine calibration
+are for qualified personnel using the required protection and equipment.

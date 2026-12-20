@@ -1,8 +1,8 @@
 package com.evbatteryexpert.app
 
 import android.app.Activity
-import android.app.AlertDialog
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
@@ -171,7 +171,7 @@ class MainActivity : Activity() {
         addHeading(card, entry.title.forLanguage(language), 20f)
         addBodyText(card, entry.meaning.forLanguage(language))
         addBodyText(card, copy.viewDetails)
-        card.setOnClickListener { showEntryDetails(entry, copy) }
+        card.setOnClickListener { showEntryDetails(entry) }
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -181,48 +181,12 @@ class MainActivity : Activity() {
         container.addView(card, params)
     }
 
-    private fun showEntryDetails(entry: BatteryErrorEntry, copy: SearchUiCopy) {
-        val details = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), 0, dp(20), 0)
-        }
-        addSection(details, copy.meaningHeading, listOf(entry.meaning.forLanguage(language)))
-        addSection(details, copy.causesHeading, entry.causes.map { it.forLanguage(language) })
-        addSection(
-            details,
-            copy.checkingProcedureHeading,
-            entry.checks.map { it.forLanguage(language) }
+    private fun showEntryDetails(entry: BatteryErrorEntry) {
+        startActivity(
+            Intent(this, BatteryTopicActivity::class.java)
+                .putExtra(BatteryTopicActivity.EXTRA_TOPIC_ID, entry.id)
+                .putExtra(BatteryTopicActivity.EXTRA_LANGUAGE, language.ordinal)
         )
-        addSection(
-            details,
-            copy.troubleshootingHeading,
-            entry.troubleshooting.map { it.forLanguage(language) }
-        )
-        addSection(
-            details,
-            copy.correctiveActionsHeading,
-            entry.correctiveActions.map { it.forLanguage(language) }
-        )
-        addSection(details, copy.safetyHeading, listOf(copy.safetyGuidance, copy.stopGuidance))
-
-        val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                minOf(dp(480), resources.displayMetrics.heightPixels - dp(180))
-            )
-            addView(details)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(entry.title.forLanguage(language))
-            .setView(scrollView)
-            .setPositiveButton(copy.closeButton, null)
-            .create()
-            .show()
-    }
-
-    private fun addSection(container: LinearLayout, heading: String, bullets: List<String>) {
-        addHeading(container, heading, 16f)
-        bullets.forEach { addBodyText(container, "- $it") }
     }
 
     private fun addHeading(container: LinearLayout, text: String, size: Float) {

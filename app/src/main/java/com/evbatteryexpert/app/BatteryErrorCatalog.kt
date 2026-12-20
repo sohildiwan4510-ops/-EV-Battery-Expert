@@ -8,6 +8,15 @@ enum class SearchLanguage(val displayName: String) {
     HINDI("हिन्दी")
 }
 
+enum class KnowledgeSectionType {
+    WORKING_PRINCIPLE,
+    TOOLS,
+    SAMPLE_READINGS,
+    INTERPRETATION,
+    VALIDATION,
+    SAFETY
+}
+
 data class LocalizedText(
     val english: String,
     val gujarati: String,
@@ -22,6 +31,11 @@ data class LocalizedText(
     fun allLanguages(): List<String> = listOf(english, gujarati, hindi)
 }
 
+data class KnowledgeSection(
+    val type: KnowledgeSectionType,
+    val items: List<LocalizedText>
+)
+
 data class BatteryErrorEntry(
     val id: String,
     val title: LocalizedText,
@@ -30,13 +44,15 @@ data class BatteryErrorEntry(
     val causes: List<LocalizedText>,
     val checks: List<LocalizedText>,
     val troubleshooting: List<LocalizedText>,
-    val correctiveActions: List<LocalizedText>
+    val correctiveActions: List<LocalizedText>,
+    val practicalSections: List<KnowledgeSection> = emptyList()
 ) {
     fun searchText(): String = (
         listOf(id.replace('-', ' ')) + aliases + title.allLanguages() + meaning.allLanguages() +
             causes.flatMap { it.allLanguages() } + checks.flatMap { it.allLanguages() } +
             troubleshooting.flatMap { it.allLanguages() } +
-            correctiveActions.flatMap { it.allLanguages() }
+            correctiveActions.flatMap { it.allLanguages() } +
+            practicalSections.flatMap { section -> section.items.flatMap { it.allLanguages() } }
         ).joinToString(" ").lowercase(Locale.ROOT)
 }
 
@@ -58,6 +74,11 @@ data class SearchUiCopy(
     val checkingProcedureHeading: String,
     val troubleshootingHeading: String,
     val correctiveActionsHeading: String,
+    val workingPrincipleHeading: String,
+    val toolsHeading: String,
+    val sampleReadingsHeading: String,
+    val interpretationHeading: String,
+    val validationHeading: String,
     val safetyHeading: String,
     val stopHeading: String,
     val safetyGuidance: String,
@@ -68,7 +89,7 @@ object BatteryErrorCatalog {
     private fun text(english: String, gujarati: String, hindi: String) =
         LocalizedText(english, gujarati, hindi)
 
-    val entries = listOf(
+    private val existingEntries = listOf(
         BatteryErrorEntry(
             id = "under-voltage",
             title = text("Under Voltage", "અંડર વોલ્ટેજ", "अंडर वोल्टेज"),
@@ -357,6 +378,16 @@ object BatteryErrorCatalog {
         )
     )
 
+    val entries = (existingEntries + BatteryPracticalCatalog.additionalEntries).map { entry ->
+        if (entry.practicalSections.isNotEmpty()) {
+            entry
+        } else {
+            entry.copy(
+                practicalSections = BatteryPracticalCatalog.sectionsByTopic.getValue(entry.id)
+            )
+        }
+    }
+
     fun search(query: String): List<BatteryErrorEntry> {
         val normalizedQuery = normalize(query)
         if (normalizedQuery.isEmpty()) return emptyList()
@@ -366,15 +397,15 @@ object BatteryErrorCatalog {
     fun ui(language: SearchLanguage): SearchUiCopy = when (language) {
         SearchLanguage.ENGLISH -> SearchUiCopy(
             title = "EV BATTERY EXPERT",
-            subtitle = "Battery Error Search",
+            subtitle = "Practical Battery Knowledge",
             languageLabel = "Language",
-            searchHint = "Enter an error code or keyword",
-            searchButton = "SEARCH ERROR",
-            initialMessage = "Search by code or keyword in English, ગુજરાતી, or हिन्दी.",
-            emptyMessage = "Enter a battery error code or keyword.",
-            noMatchMessage = "No matching battery error was found.",
-            noMatchHint = "Codes can vary by manufacturer. Check your battery/vehicle manual or contact a qualified technician.",
-            viewDetails = "Tap a result for detailed guidance.",
+            searchHint = "Enter a battery topic, error code or keyword",
+            searchButton = "SEARCH TOPICS",
+            initialMessage = "Search by topic, code, or keyword in English, ગુજરાતી, or हिन्दी.",
+            emptyMessage = "Enter a battery topic, error code or keyword.",
+            noMatchMessage = "No matching battery topic was found.",
+            noMatchHint = "Try a chemistry, machine name, fault, or shorter keyword.",
+            viewDetails = "Tap a topic for detailed practical guidance.",
             closeButton = "Close",
             resultCount = { count -> "$count matching topic(s)" },
             meaningHeading = "Meaning",
@@ -382,6 +413,11 @@ object BatteryErrorCatalog {
             checkingProcedureHeading = "Checking procedure",
             troubleshootingHeading = "Troubleshooting",
             correctiveActionsHeading = "Corrective actions",
+            workingPrincipleHeading = "Working principle",
+            toolsHeading = "Tools and machine requirements",
+            sampleReadingsHeading = "Illustrative sample readings",
+            interpretationHeading = "Reading and graph interpretation",
+            validationHeading = "Re-test and validation",
             safetyHeading = "Safety precautions",
             stopHeading = "Stop testing and contact a qualified technician",
             safetyGuidance = "Do not open the battery pack, touch high-voltage parts, bypass BMS/IMD protections, or probe energized circuits. Use the vehicle manual and have electrical measurements done by a qualified EV technician. Check the cell datasheet and battery specifications for all voltage and temperature limits.",
@@ -389,15 +425,15 @@ object BatteryErrorCatalog {
         )
         SearchLanguage.GUJARATI -> SearchUiCopy(
             title = "EV બેટરી નિષ્ણાત",
-            subtitle = "બેટરી ભૂલ શોધ",
+            subtitle = "પ્રાયોગિક બેટરી જ્ઞાન",
             languageLabel = "ભાષા",
-            searchHint = "ભૂલ કોડ અથવા કીવર્ડ લખો",
-            searchButton = "ભૂલ શોધો",
-            initialMessage = "English, ગુજરાતી અથવા हिन्दीમાં કોડ અથવા કીવર્ડથી શોધો.",
-            emptyMessage = "બેટરી ભૂલ કોડ અથવા કીવર્ડ લખો.",
-            noMatchMessage = "મેળ ખાતી બેટરી ભૂલ મળી નથી.",
-            noMatchHint = "કોડ ઉત્પાદક મુજબ બદલાઈ શકે છે. બેટરી/વાહન માર્ગદર્શિકા જુઓ અથવા લાયક ટેક્નિશિયનનો સંપર્ક કરો.",
-            viewDetails = "વિગતવાર માર્ગદર્શન માટે પરિણામ પસંદ કરો.",
+            searchHint = "બેટરી વિષય, ભૂલ કોડ અથવા કીવર્ડ લખો",
+            searchButton = "વિષયો શોધો",
+            initialMessage = "English, ગુજરાતી અથવા हिन्दीમાં વિષય, કોડ અથવા કીવર્ડથી શોધો.",
+            emptyMessage = "બેટરી વિષય, ભૂલ કોડ અથવા કીવર્ડ લખો.",
+            noMatchMessage = "મેળ ખાતો બેટરી વિષય મળ્યો નથી.",
+            noMatchHint = "રસાયણ, મશીનનું નામ, ફોલ્ટ અથવા ટૂંકો કીવર્ડ અજમાવો.",
+            viewDetails = "પ્રાયોગિક માર્ગદર્શન માટે વિષય પસંદ કરો.",
             closeButton = "બંધ કરો",
             resultCount = { count -> "$count મેળ ખાતા વિષય(ઓ)" },
             meaningHeading = "અર્થ",
@@ -405,6 +441,11 @@ object BatteryErrorCatalog {
             checkingProcedureHeading = "તપાસવાની પ્રક્રિયા",
             troubleshootingHeading = "સમસ્યા નિવારણ",
             correctiveActionsHeading = "સુધારાત્મક પગલાં",
+            workingPrincipleHeading = "કાર્યસિદ્ધાંત",
+            toolsHeading = "સાધનો અને મશીનની જરૂરિયાત",
+            sampleReadingsHeading = "સમજ માટેના નમૂના રીડિંગ",
+            interpretationHeading = "રીડિંગ અને ગ્રાફનો અર્થ",
+            validationHeading = "ફરી પરીક્ષણ અને માન્યતા",
             safetyHeading = "સુરક્ષા સાવચેતીઓ",
             stopHeading = "પરીક્ષણ બંધ કરો અને લાયક ટેક્નિશિયનનો સંપર્ક કરો",
             safetyGuidance = "બેટરી પેક ખોલશો નહીં, હાઈ-વોલ્ટેજ ભાગોને સ્પર્શશો નહીં, BMS/IMD સુરક્ષા બાયપાસ કરશો નહીં અને ચાલુ સર્કિટ પર પ્રોબ ન લગાવો. વાહન માર્ગદર્શિકા અનુસરો અને વિદ્યુત માપ લાયક EV ટેક્નિશિયન પાસે કરાવો. વોલ્ટેજ અને તાપમાનની તમામ મર્યાદા માટે સેલ ડેટાશીટ અને બેટરી સ્પેસિફિકેશન જુઓ.",
@@ -412,15 +453,15 @@ object BatteryErrorCatalog {
         )
         SearchLanguage.HINDI -> SearchUiCopy(
             title = "EV बैटरी विशेषज्ञ",
-            subtitle = "बैटरी त्रुटि खोज",
+            subtitle = "व्यावहारिक बैटरी ज्ञान",
             languageLabel = "भाषा",
-            searchHint = "त्रुटि कोड या कीवर्ड दर्ज करें",
-            searchButton = "त्रुटि खोजें",
-            initialMessage = "English, ગુજરાતી या हिन्दी में कोड या कीवर्ड खोजें।",
-            emptyMessage = "बैटरी त्रुटि कोड या कीवर्ड दर्ज करें।",
-            noMatchMessage = "बैटरी त्रुटि से मेल नहीं मिला।",
-            noMatchHint = "कोड निर्माता के अनुसार अलग हो सकते हैं। बैटरी/वाहन मैनुअल देखें या योग्य तकनीशियन से संपर्क करें।",
-            viewDetails = "विस्तृत जानकारी के लिए परिणाम चुनें।",
+            searchHint = "बैटरी विषय, त्रुटि कोड या कीवर्ड दर्ज करें",
+            searchButton = "विषय खोजें",
+            initialMessage = "English, ગુજરાતી या हिन्दी में विषय, कोड या कीवर्ड खोजें।",
+            emptyMessage = "बैटरी विषय, त्रुटि कोड या कीवर्ड दर्ज करें।",
+            noMatchMessage = "बैटरी से मेल खाता विषय नहीं मिला।",
+            noMatchHint = "रसायन, मशीन का नाम, फॉल्ट या छोटा कीवर्ड आज़माएँ।",
+            viewDetails = "व्यावहारिक जानकारी के लिए विषय चुनें।",
             closeButton = "बंद करें",
             resultCount = { count -> "$count मिलते-जुलते विषय" },
             meaningHeading = "अर्थ",
@@ -428,6 +469,11 @@ object BatteryErrorCatalog {
             checkingProcedureHeading = "जाँच प्रक्रिया",
             troubleshootingHeading = "समस्या निवारण",
             correctiveActionsHeading = "सुधारात्मक कार्रवाइयाँ",
+            workingPrincipleHeading = "कार्य सिद्धांत",
+            toolsHeading = "उपकरण और मशीन की आवश्यकता",
+            sampleReadingsHeading = "समझने के लिए उदाहरण रीडिंग",
+            interpretationHeading = "रीडिंग और ग्राफ की व्याख्या",
+            validationHeading = "पुनः परीक्षण और सत्यापन",
             safetyHeading = "सुरक्षा सावधानियाँ",
             stopHeading = "जाँच रोकें और योग्य तकनीशियन से संपर्क करें",
             safetyGuidance = "बैटरी पैक न खोलें, हाई-वोल्टेज हिस्सों को न छुएँ, BMS/IMD सुरक्षा को बायपास न करें और चालू सर्किट पर प्रोब न लगाएँ। वाहन मैनुअल मानें और विद्युत माप योग्य EV तकनीशियन से करवाएँ। वोल्टेज और तापमान की सभी सीमाओं के लिए सेल डेटाशीट और बैटरी विनिर्देश देखें।",
