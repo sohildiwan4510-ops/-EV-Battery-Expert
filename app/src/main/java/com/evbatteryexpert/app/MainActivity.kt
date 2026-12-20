@@ -1,3 +1,4 @@
+
 package com.evbatteryexpert.app
 
 import android.app.Activity
@@ -26,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var statusText: TextView
     private lateinit var resultsContainer: LinearLayout
     private lateinit var searchButton: Button
+    private lateinit var calculatorButton: Button
     private lateinit var titleText: TextView
     private lateinit var subtitleText: TextView
     private var language = SearchLanguage.ENGLISH
@@ -39,6 +41,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.WHITE)
             isFillViewport = true
         }
+
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(24), dp(20), dp(24))
@@ -70,11 +73,16 @@ class MainActivity : Activity() {
             this,
             android.R.layout.simple_spinner_item,
             SearchLanguage.entries.map { it.displayName }
-        ).also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) }
+        ).also {
+            it.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+            )
+        }
         layout.addView(languageSelector, matchWidth())
 
         searchField = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+            inputType = InputType.TYPE_CLASS_TEXT or
+                InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_SEARCH
             setSingleLine(true)
         }
@@ -82,6 +90,11 @@ class MainActivity : Activity() {
 
         searchButton = Button(this)
         layout.addView(searchButton, matchWidth())
+
+        calculatorButton = Button(this).apply {
+            text = "Battery Pack Calculator / બેટરી પેક કેલ્ક્યુલેટર"
+        }
+        layout.addView(calculatorButton, matchWidth())
 
         statusText = TextView(this).apply {
             textSize = 16f
@@ -98,7 +111,16 @@ class MainActivity : Activity() {
         scrollView.addView(layout)
         setContentView(scrollView)
 
-        searchButton.setOnClickListener { performSearch() }
+        searchButton.setOnClickListener {
+            performSearch()
+        }
+
+        calculatorButton.setOnClickListener {
+            startActivity(
+                Intent(this, PackCalculatorActivity::class.java)
+            )
+        }
+
         searchField.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
                 performSearch()
@@ -107,37 +129,45 @@ class MainActivity : Activity() {
                 false
             }
         }
-        languageSelector.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(
-                parent: AdapterView<*>?,
-                view: View?,
-                position: Int,
-                id: Long
-            ) {
-                language = SearchLanguage.entries[position]
-                renderScreen()
+
+        languageSelector.onItemSelectedListener =
+            object : AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(
+                    parent: AdapterView<*>?,
+                    view: View?,
+                    position: Int,
+                    id: Long
+                ) {
+                    language = SearchLanguage.entries[position]
+                    renderScreen()
+                }
+
+                override fun onNothingSelected(parent: AdapterView<*>?) = Unit
             }
 
-            override fun onNothingSelected(parent: AdapterView<*>?) = Unit
-        }
         renderScreen()
     }
 
     private fun performSearch() {
-        currentResults = BatteryErrorCatalog.search(searchField.text.toString())
+        currentResults =
+            BatteryErrorCatalog.search(searchField.text.toString())
         hasSearched = true
         renderScreen()
-        (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager)
+
+        (getSystemService(Context.INPUT_METHOD_SERVICE)
+            as InputMethodManager)
             .hideSoftInputFromWindow(searchField.windowToken, 0)
     }
 
     private fun renderScreen() {
         val copy = BatteryErrorCatalog.ui(language)
+
         titleText.text = copy.title
         subtitleText.text = copy.subtitle
         languageLabel.text = copy.languageLabel
         searchField.hint = copy.searchHint
         searchButton.text = copy.searchButton
+
         statusText.text = when {
             !hasSearched -> copy.initialMessage
             searchField.text.isBlank() -> copy.emptyMessage
@@ -146,13 +176,21 @@ class MainActivity : Activity() {
         }
 
         resultsContainer.removeAllViews()
-        if (hasSearched && searchField.text.isNotBlank() && currentResults.isEmpty()) {
+
+        if (hasSearched &&
+            searchField.text.isNotBlank() &&
+            currentResults.isEmpty()
+        ) {
             addBodyText(resultsContainer, copy.noMatchHint)
         }
+
         if (hasSearched && currentResults.isNotEmpty()) {
             addBodyText(resultsContainer, copy.viewDetails)
         }
-        currentResults.forEach { entry -> renderEntry(resultsContainer, entry, copy) }
+
+        currentResults.forEach { entry ->
+            renderEntry(resultsContainer, entry, copy)
+        }
     }
 
     private fun renderEntry(
@@ -166,30 +204,47 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(245, 247, 249))
             isClickable = true
             isFocusable = true
-            contentDescription = "${entry.title.forLanguage(language)}. ${copy.viewDetails}"
+            contentDescription =
+                "${entry.title.forLanguage(language)}. ${copy.viewDetails}"
         }
+
         addHeading(card, entry.title.forLanguage(language), 20f)
         addBodyText(card, entry.meaning.forLanguage(language))
         addBodyText(card, copy.viewDetails)
-        card.setOnClickListener { showEntryDetails(entry) }
+
+        card.setOnClickListener {
+            showEntryDetails(entry)
+        }
+
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply {
             bottomMargin = dp(12)
         }
+
         container.addView(card, params)
     }
 
     private fun showEntryDetails(entry: BatteryErrorEntry) {
         startActivity(
             Intent(this, BatteryTopicActivity::class.java)
-                .putExtra(BatteryTopicActivity.EXTRA_TOPIC_ID, entry.id)
-                .putExtra(BatteryTopicActivity.EXTRA_LANGUAGE, language.ordinal)
+                .putExtra(
+                    BatteryTopicActivity.EXTRA_TOPIC_ID,
+                    entry.id
+                )
+                .putExtra(
+                    BatteryTopicActivity.EXTRA_LANGUAGE,
+                    language.ordinal
+                )
         )
     }
 
-    private fun addHeading(container: LinearLayout, text: String, size: Float) {
+    private fun addHeading(
+        container: LinearLayout,
+        text: String,
+        size: Float
+    ) {
         val view = TextView(this).apply {
             this.text = text
             textSize = size
@@ -199,7 +254,10 @@ class MainActivity : Activity() {
         container.addView(view, matchWidth())
     }
 
-    private fun addBodyText(container: LinearLayout, text: String) {
+    private fun addBodyText(
+        container: LinearLayout,
+        text: String
+    ) {
         val view = TextView(this).apply {
             this.text = text
             textSize = 15f
@@ -214,5 +272,6 @@ class MainActivity : Activity() {
         LinearLayout.LayoutParams.WRAP_CONTENT
     )
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 }
