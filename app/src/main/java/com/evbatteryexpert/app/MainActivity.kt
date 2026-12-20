@@ -1,6 +1,7 @@
 package com.evbatteryexpert.app
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
@@ -148,6 +149,9 @@ class MainActivity : Activity() {
         if (hasSearched && searchField.text.isNotBlank() && currentResults.isEmpty()) {
             addBodyText(resultsContainer, copy.noMatchHint)
         }
+        if (hasSearched && currentResults.isNotEmpty()) {
+            addBodyText(resultsContainer, copy.viewDetails)
+        }
         currentResults.forEach { entry -> renderEntry(resultsContainer, entry, copy) }
     }
 
@@ -160,13 +164,14 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(12), dp(10), dp(12), dp(12))
             setBackgroundColor(Color.rgb(245, 247, 249))
+            isClickable = true
+            isFocusable = true
+            contentDescription = "${entry.title.forLanguage(language)}. ${copy.viewDetails}"
         }
         addHeading(card, entry.title.forLanguage(language), 20f)
-        addSection(card, copy.meaningHeading, listOf(entry.meaning.forLanguage(language)))
-        addSection(card, copy.causesHeading, entry.causes.map { it.forLanguage(language) })
-        addSection(card, copy.checksHeading, entry.checks.map { it.forLanguage(language) })
-        addSection(card, copy.safetyHeading, listOf(copy.safetyGuidance))
-        addSection(card, copy.stopHeading, listOf(copy.stopGuidance))
+        addBodyText(card, entry.meaning.forLanguage(language))
+        addBodyText(card, copy.viewDetails)
+        card.setOnClickListener { showEntryDetails(entry, copy) }
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -174,6 +179,45 @@ class MainActivity : Activity() {
             bottomMargin = dp(12)
         }
         container.addView(card, params)
+    }
+
+    private fun showEntryDetails(entry: BatteryErrorEntry, copy: SearchUiCopy) {
+        val details = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), 0, dp(20), 0)
+        }
+        addSection(details, copy.meaningHeading, listOf(entry.meaning.forLanguage(language)))
+        addSection(details, copy.causesHeading, entry.causes.map { it.forLanguage(language) })
+        addSection(
+            details,
+            copy.checkingProcedureHeading,
+            entry.checks.map { it.forLanguage(language) }
+        )
+        addSection(
+            details,
+            copy.troubleshootingHeading,
+            entry.troubleshooting.map { it.forLanguage(language) }
+        )
+        addSection(
+            details,
+            copy.correctiveActionsHeading,
+            entry.correctiveActions.map { it.forLanguage(language) }
+        )
+        addSection(details, copy.safetyHeading, listOf(copy.safetyGuidance, copy.stopGuidance))
+
+        val scrollView = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                minOf(dp(480), resources.displayMetrics.heightPixels - dp(180))
+            )
+            addView(details)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(entry.title.forLanguage(language))
+            .setView(scrollView)
+            .setPositiveButton(copy.closeButton, null)
+            .create()
+            .show()
     }
 
     private fun addSection(container: LinearLayout, heading: String, bullets: List<String>) {

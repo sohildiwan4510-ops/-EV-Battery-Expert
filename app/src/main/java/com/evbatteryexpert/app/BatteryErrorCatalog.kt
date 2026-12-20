@@ -28,11 +28,15 @@ data class BatteryErrorEntry(
     val aliases: List<String>,
     val meaning: LocalizedText,
     val causes: List<LocalizedText>,
-    val checks: List<LocalizedText>
+    val checks: List<LocalizedText>,
+    val troubleshooting: List<LocalizedText>,
+    val correctiveActions: List<LocalizedText>
 ) {
     fun searchText(): String = (
-        aliases + title.allLanguages() + meaning.allLanguages() +
-            causes.flatMap { it.allLanguages() } + checks.flatMap { it.allLanguages() }
+        listOf(id.replace('-', ' ')) + aliases + title.allLanguages() + meaning.allLanguages() +
+            causes.flatMap { it.allLanguages() } + checks.flatMap { it.allLanguages() } +
+            troubleshooting.flatMap { it.allLanguages() } +
+            correctiveActions.flatMap { it.allLanguages() }
         ).joinToString(" ").lowercase(Locale.ROOT)
 }
 
@@ -46,10 +50,14 @@ data class SearchUiCopy(
     val emptyMessage: String,
     val noMatchMessage: String,
     val noMatchHint: String,
+    val viewDetails: String,
+    val closeButton: String,
     val resultCount: (Int) -> String,
     val meaningHeading: String,
     val causesHeading: String,
-    val checksHeading: String,
+    val checkingProcedureHeading: String,
+    val troubleshootingHeading: String,
+    val correctiveActionsHeading: String,
     val safetyHeading: String,
     val stopHeading: String,
     val safetyGuidance: String,
@@ -78,6 +86,13 @@ object BatteryErrorCatalog {
                 text("Record the exact warning, time, charge level, and what the vehicle was doing.", "ચોક્કસ ચેતવણી, સમય, ચાર્જનું સ્તર અને વાહન શું કરતું હતું તે નોંધો.", "सटीक चेतावनी, समय, चार्ज स्तर और वाहन की स्थिति लिखें।"),
                 text("Review only the driver display or approved app for cell/pack readings and recent fault history.", "સેલ/પેક રીડિંગ અને તાજેતરના ફોલ્ટ માટે માત્ર વાહનના ડિસ્પ્લે અથવા માન્ય એપ તપાસો.", "सेल/पैक रीडिंग और हाल के फॉल्ट केवल वाहन डिस्प्ले या स्वीकृत ऐप में देखें।"),
                 text("Have a qualified technician compare measurements with the cell datasheet and battery specifications.", "લાયક ટેક્નિશિયન પાસે માપ સેલ ડેટાશીટ અને બેટરી સ્પેસિફિકેશન સાથે સરખાવો.", "योग्य तकनीशियन से मापों की तुलना सेल डेटाशीट और बैटरी विनिर्देशों से करवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Compare readings with the specified range for the reported operating condition; do not infer a failed cell from one isolated reading.", "રીડિંગને સંબંધિત કામગીરીની સ્થિતિ માટેની નિર્દિષ્ટ મર્યાદા સાથે સરખાવો; એક જ રીડિંગ પરથી સેલ નિષ્ફળ હોવાનું ન માનો.", "रीडिंग को उस संचालन स्थिति की तय सीमा से मिलाएँ; केवल एक रीडिंग से सेल को खराब न मानें।"),
+                text("If the warning persists, avoid heavy load and arrange qualified diagnosis.", "ચેતવણી ચાલુ રહે તો વધુ લોડ ટાળો અને લાયક ટેક્નિશિયનથી તપાસ કરાવો.", "चेतावनी बनी रहे तो अधिक लोड से बचें और योग्य तकनीशियन से जाँच करवाएँ।")
+            ),
+            correctiveActions = listOf(
+                text("Use only the vehicle's approved charging procedure if the manual permits; have imbalance, sensing, or cell faults repaired by an authorized technician.", "માર્ગદર્શિકા મંજૂરી આપે ત્યારે જ વાહનની માન્ય ચાર્જિંગ પ્રક્રિયા વાપરો; અસંતુલન, સેન્સિંગ અથવા સેલ ફોલ્ટ અધિકૃત ટેક્નિશિયન પાસે સુધરાવો.", "मैनुअल अनुमति दे तभी वाहन की स्वीकृत चार्जिंग प्रक्रिया अपनाएँ; असंतुलन, सेंसिंग या सेल फॉल्ट अधिकृत तकनीशियन से ठीक करवाएँ।")
             )
         ),
         BatteryErrorEntry(
@@ -97,12 +112,18 @@ object BatteryErrorCatalog {
                 text("Stop charging using the normal controls if the warning is active; do not disconnect high-voltage parts.", "ચેતવણી સક્રિય હોય તો સામાન્ય કંટ્રોલથી ચાર્જિંગ બંધ કરો; હાઈ-વોલ્ટેજ ભાગો ડિસ્કનેક્ટ ન કરો.", "चेतावनी सक्रिय हो तो सामान्य नियंत्रण से चार्जिंग रोकें; हाई-वोल्टेज हिस्से डिस्कनेक्ट न करें।"),
                 text("Check the charger model and user-visible settings against the battery/vehicle manual; do not change protection limits.", "ચાર્જર મોડેલ અને વપરાશકર્તાને દેખાતી સેટિંગ બેટરી/વાહન માર્ગદર્શિકા સાથે સરખાવો; સુરક્ષા મર્યાદા ન બદલો.", "चार्जर मॉडल और दिखने वाली सेटिंग बैटरी/वाहन मैनुअल से मिलाएँ; सुरक्षा सीमाएँ न बदलें।"),
                 text("Ask a qualified technician to review cell readings, charger operation, and sensor data.", "લાયક ટેક્નિશિયન પાસે સેલ રીડિંગ, ચાર્જર કામગીરી અને સેન્સર ડેટા તપાસાવો.", "योग्य तकनीशियन से सेल रीडिंग, चार्जर संचालन और सेंसर डेटा जाँच करवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Stop charging with the normal controls and preserve any charger/BMS warning details. Do not retry repeatedly or alter charge limits.", "સામાન્ય કંટ્રોલથી ચાર્જિંગ બંધ કરો અને ચાર્જર/BMS ચેતવણીની વિગતો નોંધો. વારંવાર ફરી પ્રયાસ કે ચાર્જ મર્યાદામાં ફેરફાર ન કરો.", "सामान्य नियंत्रण से चार्जिंग रोकें और चार्जर/BMS चेतावनी का विवरण सुरक्षित रखें। बार-बार प्रयास या चार्ज सीमा में बदलाव न करें।")
+            ),
+            correctiveActions = listOf(
+                text("Have the charger, BMS readings, and sensing circuit checked against the exact battery specification by a qualified technician before charging again.", "ફરી ચાર્જ કરતાં પહેલાં લાયક ટેક્નિશિયન પાસે ચાર્જર, BMS રીડિંગ અને સેન્સિંગ સર્કિટ ચોક્કસ બેટરી સ્પેસિફિકેશન મુજબ તપાસાવો.", "दोबारा चार्ज करने से पहले योग्य तकनीशियन से चार्जर, BMS रीडिंग और सेंसिंग सर्किट की जाँच बैटरी विनिर्देशों के अनुसार करवाएँ।")
             )
         ),
         BatteryErrorEntry(
             id = "delta-v",
             title = text("Delta V", "ડેલ્ટા V", "डेल्टा V"),
-            aliases = listOf("DV", "delta voltage", "voltage difference", "cell imbalance"),
+            aliases = listOf("DV", "delta voltage", "voltage difference", "cell imbalance", "delta-v"),
             meaning = text(
                 "Delta V usually describes a voltage difference, such as the spread between cells. The exact calculation and allowed range depend on the battery manufacturer.",
                 "ડેલ્ટા V સામાન્ય રીતે વોલ્ટેજનો તફાવત દર્શાવે છે, જેમ કે સેલ વચ્ચેનો તફાવત. ચોક્કસ ગણતરી અને માન્ય મર્યાદા ઉત્પાદક પર આધારિત છે.",
@@ -116,12 +137,18 @@ object BatteryErrorCatalog {
                 text("Note the displayed Delta V, operating condition, and any related cell or BMS warnings.", "દર્શાવેલ ડેલ્ટા V, કામગીરીની સ્થિતિ અને સંબંધિત સેલ/BMS ચેતવણીઓ નોંધો.", "दिखाया गया डेल्टा V, संचालन की स्थिति और संबंधित सेल/BMS चेतावनियाँ लिखें।"),
                 text("Use only manufacturer-provided monitoring screens; do not probe cells or terminals.", "માત્ર ઉત્પાદકની મોનિટરિંગ સ્ક્રીન વાપરો; સેલ અથવા ટર્મિનલ પર પ્રોબ ન લગાવો.", "केवल निर्माता की मॉनिटरिंग स्क्रीन देखें; सेल या टर्मिनल पर प्रोब न लगाएँ।"),
                 text("Have a technician assess the reading using the battery specifications and service procedure.", "ટેક્નિશિયન પાસે બેટરી સ્પેસિફિકેશન અને સર્વિસ પ્રક્રિયા મુજબ રીડિંગનું મૂલ્યાંકન કરાવો.", "तकनीशियन से बैटरी विनिर्देशों और सर्विस प्रक्रिया के अनुसार रीडिंग का आकलन करवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Compare the cell spread at similar charge and load conditions over time. A changing spread or related warning needs technician review.", "સમાન ચાર્જ અને લોડ સ્થિતિમાં સમયાંતરે સેલનો તફાવત સરખાવો. તફાવત બદલાય અથવા સંબંધિત ચેતવણી આવે તો ટેક્નિશિયનને બતાવો.", "समान चार्ज और लोड स्थिति में समय के साथ सेल अंतर की तुलना करें। अंतर बदले या संबंधित चेतावनी आए तो तकनीशियन से जाँच करवाएँ।")
+            ),
+            correctiveActions = listOf(
+                text("Use only the battery maker's approved balancing or service procedure; do not manually balance cells or change BMS limits.", "માત્ર બેટરી ઉત્પાદકની માન્ય બેલેન્સિંગ અથવા સર્વિસ પ્રક્રિયા વાપરો; સેલ જાતે બેલેન્સ કે BMS મર્યાદા ન બદલો.", "केवल बैटरी निर्माता की स्वीकृत बैलेंसिंग या सर्विस प्रक्रिया अपनाएँ; सेल स्वयं बैलेंस न करें और BMS सीमा न बदलें।")
             )
         ),
         BatteryErrorEntry(
             id = "delta-t",
             title = text("Delta T", "ડેલ્ટા T", "डेल्टा T"),
-            aliases = listOf("DT", "delta temperature", "temperature difference", "thermal spread"),
+            aliases = listOf("DT", "delta temperature", "temperature difference", "thermal spread", "delta-t"),
             meaning = text(
                 "Delta T describes a temperature difference between monitored points; the definition and permitted range are manufacturer-specific.",
                 "ડેલ્ટા T મોનિટર કરેલા બિંદુઓ વચ્ચેનો તાપમાન તફાવત દર્શાવે છે; વ્યાખ્યા અને માન્ય મર્યાદા ઉત્પાદક મુજબ બદલાય છે.",
@@ -135,6 +162,12 @@ object BatteryErrorCatalog {
                 text("Record the displayed temperatures, Delta T, and whether the vehicle was charging or in use.", "દર્શાવેલ તાપમાન, ડેલ્ટા T અને વાહન ચાર્જિંગમાં હતું કે ઉપયોગમાં તે નોંધો.", "दिखाए गए तापमान, डेल्टा T और वाहन चार्ज हो रहा था या चल रहा था, यह लिखें।"),
                 text("Check only user-accessible cooling alerts and keep external vents clear as the manual directs.", "માત્ર વપરાશકર્તાને ઉપલબ્ધ કૂલિંગ ચેતવણીઓ તપાસો અને માર્ગદર્શિકા મુજબ બહારના વેન્ટ ખુલ્લા રાખો.", "केवल उपयोगकर्ता को दिखने वाली कूलिंग चेतावनियाँ देखें और मैनुअल के अनुसार बाहरी वेंट खुले रखें।"),
                 text("Ask a technician to check sensor readings and cooling performance against battery specifications.", "ટેક્નિશિયન પાસે સેન્સર રીડિંગ અને કૂલિંગ કામગીરી બેટરી સ્પેસિફિકેશન મુજબ તપાસાવો.", "तकनीशियन से सेंसर रीडिंग और कूलिंग प्रदर्शन बैटरी विनिर्देशों के अनुसार जँचवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Compare readings at similar ambient temperature and operating conditions; follow any vehicle warning about thermal limits.", "સમાન આસપાસના તાપમાન અને કામગીરીની સ્થિતિમાં રીડિંગ સરખાવો; તાપમાન મર્યાદા અંગે વાહનની ચેતવણી અનુસરો.", "समान बाहरी तापमान और संचालन स्थिति में रीडिंग की तुलना करें; तापमान सीमा की वाहन चेतावनी मानें।")
+            ),
+            correctiveActions = listOf(
+                text("Keep user-accessible vents clear as directed. Have cooling, sensor, or wiring faults repaired using the manufacturer's service procedure.", "સૂચના મુજબ વપરાશકર્તાને ઉપલબ્ધ વેન્ટ ખુલ્લા રાખો. કૂલિંગ, સેન્સર અથવા વાયરિંગ ફોલ્ટ ઉત્પાદકની સર્વિસ પ્રક્રિયા મુજબ સુધરાવો.", "निर्देशानुसार उपयोगकर्ता के लिए उपलब्ध वेंट खुले रखें। कूलिंग, सेंसर या वायरिंग फॉल्ट निर्माता की सर्विस प्रक्रिया से ठीक करवाएँ।")
             )
         ),
         BatteryErrorEntry(
@@ -154,12 +187,18 @@ object BatteryErrorCatalog {
                 text("Record the exact label, code, device/app, and surrounding warnings; do not assume what B means.", "ચોક્કસ લેબલ, કોડ, ઉપકરણ/એપ અને અન્ય ચેતવણીઓ નોંધો; B નો અર્થ અનુમાનથી ન નક્કી કરો.", "सटीक लेबल, कोड, डिवाइस/ऐप और अन्य चेतावनियाँ लिखें; B का अर्थ अनुमान से न लगाएँ।"),
                 text("Look up the term in the exact battery/BMS documentation for that model.", "તે મોડેલની ચોક્કસ બેટરી/BMS માર્ગદર્શિકામાં આ શબ્દ શોધો.", "उस मॉडल के सटीक बैटरी/BMS दस्तावेज़ में यह शब्द देखें।"),
                 text("Have an authorized technician interpret the data and check the system configuration.", "અધિકૃત ટેક્નિશિયન પાસે ડેટાનો અર્થ સમજાવો અને સિસ્ટમ કન્ફિગરેશન તપાસાવો.", "अधिकृत तकनीशियन से डेटा का अर्थ समझें और सिस्टम कॉन्फ़िगरेशन जँचवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Confirm the exact model-specific definition and compare the reported value only with its approved service criteria.", "ચોક્કસ મોડેલ મુજબનો અર્થ ખાતરી કરો અને દર્શાવેલ મૂલ્ય માત્ર માન્ય સર્વિસ માપદંડ સાથે સરખાવો.", "सटीक मॉडल-विशिष्ट अर्थ की पुष्टि करें और दिखाए गए मान को केवल स्वीकृत सर्विस मानदंड से मिलाएँ।")
+            ),
+            correctiveActions = listOf(
+                text("Follow the documented service action for that battery/BMS model; do not alter thresholds or assume Delta B has a universal meaning.", "તે બેટરી/BMS મોડેલ માટે દસ્તાવેજિત સર્વિસ પગલાં અનુસરો; મર્યાદા ન બદલો અને Delta B નો એક જ સર્વમાન્ય અર્થ છે એવું ન માનો.", "उस बैटरी/BMS मॉडल की दस्तावेज़ित सर्विस कार्रवाई अपनाएँ; सीमा न बदलें और Delta B का सार्वभौमिक अर्थ न मानें।")
             )
         ),
         BatteryErrorEntry(
             id = "bms-error",
             title = text("BMS Error", "BMS ભૂલ", "BMS त्रुटि"),
-            aliases = listOf("BMS", "battery management system", "battery controller", "bms fault"),
+            aliases = listOf("BMS", "battery management system", "battery controller", "bms fault", "BMS Fault"),
             meaning = text(
                 "The Battery Management System has reported a fault. This general message does not identify which protection, sensor, or component is involved.",
                 "બેટરી મેનેજમેન્ટ સિસ્ટમે ફોલ્ટ દર્શાવ્યો છે. આ સામાન્ય સંદેશ કયું પ્રોટેક્શન, સેન્સર અથવા ભાગ સંકળાયેલ છે તે જણાવતો નથી.",
@@ -173,12 +212,18 @@ object BatteryErrorCatalog {
                 text("Write down the full BMS code and all warnings shown by the vehicle or approved app.", "વાહન અથવા માન્ય એપમાં દર્શાવેલો સંપૂર્ણ BMS કોડ અને બધી ચેતવણીઓ નોંધો.", "वाहन या स्वीकृत ऐप में दिखा पूरा BMS कोड और सभी चेतावनियाँ लिखें।"),
                 text("Check the owner manual for the exact code and any safe user-level action.", "ચોક્કસ કોડ અને સુરક્ષિત વપરાશકર્તા-સ્તરની કાર્યવાહી માટે માલિક માર્ગદર્શિકા જુઓ.", "सटीक कोड और सुरक्षित उपयोगकर्ता-स्तर की कार्रवाई के लिए मालिक मैनुअल देखें।"),
                 text("Request a qualified technician to read diagnostic logs; never bypass a BMS protection.", "લાયક ટેક્નિશિયન પાસે ડાયગ્નોસ્ટિક લોગ વાંચાવો; BMS પ્રોટેક્શન ક્યારેય બાયપાસ ન કરો.", "योग्य तकनीशियन से डायग्नोस्टिक लॉग पढ़वाएँ; BMS प्रोटेक्शन कभी बायपास न करें।")
+            ),
+            troubleshooting = listOf(
+                text("Record whether the fault is persistent or intermittent and note any related voltage, temperature, or communication warnings.", "ફોલ્ટ સતત છે કે વચ્ચે-વચ્ચે આવે છે તે નોંધો અને સંબંધિત વોલ્ટેજ, તાપમાન અથવા સંચાર ચેતવણીઓ લખો.", "फॉल्ट लगातार है या रुक-रुककर आता है, लिखें और संबंधित वोल्टेज, तापमान या संचार चेतावनियाँ नोट करें।")
+            ),
+            correctiveActions = listOf(
+                text("Have an authorized technician retrieve diagnostic codes and repair the reported cause. Never reset protections to keep operating.", "અધિકૃત ટેક્નિશિયન પાસે ડાયગ્નોસ્ટિક કોડ વાંચાવી મૂળ કારણ સુધરાવો. વાહન ચલાવવા માટે સુરક્ષા રીસેટ ન કરો.", "अधिकृत तकनीशियन से डायग्नोस्टिक कोड पढ़वाकर कारण ठीक करवाएँ। वाहन चलाते रहने के लिए सुरक्षा रीसेट न करें।")
             )
         ),
         BatteryErrorEntry(
             id = "imd-insulation",
             title = text("IMD / Insulation Fault", "IMD / ઇન્સ્યુલેશન ફોલ્ટ", "IMD / इंसुलेशन फॉल्ट"),
-            aliases = listOf("IMD", "insulation fault", "isolation fault", "ground fault", "leakage"),
+            aliases = listOf("IMD", "IMD fault", "insulation fault", "isolation fault", "ground fault", "leakage"),
             meaning = text(
                 "The insulation monitoring system has detected or suspects an insulation/isolation problem in a high-voltage system. Treat this as a serious electrical safety warning.",
                 "ઇન્સ્યુલેશન મોનિટરિંગ સિસ્ટમે હાઈ-વોલ્ટેજ સિસ્ટમમાં ઇન્સ્યુલેશન/આઇસોલેશનની સમસ્યા શોધી છે અથવા શંકા દર્શાવી છે. આ ગંભીર વિદ્યુત સુરક્ષા ચેતવણી છે.",
@@ -192,6 +237,12 @@ object BatteryErrorCatalog {
                 text("Stop charging and follow the vehicle manual's fault instructions; do not touch or inspect high-voltage parts.", "ચાર્જિંગ બંધ કરો અને વાહન માર્ગદર્શિકાની સૂચનાઓ અનુસરો; હાઈ-વોલ્ટેજ ભાગોને સ્પર્શો કે તપાસો નહીં.", "चार्जिंग रोकें और वाहन मैनुअल के निर्देश मानें; हाई-वोल्टेज हिस्सों को न छुएँ, न जाँचें।"),
                 text("Record the warning and whether it appeared during charging, after rain, or after service.", "ચેતવણી અને તે ચાર્જિંગ વખતે, વરસાદ પછી કે સર્વિસ પછી દેખાઈ તે નોંધો.", "चेतावनी और यह चार्जिंग के दौरान, बारिश के बाद या सर्विस के बाद आई, यह लिखें।"),
                 text("Arrange inspection by a qualified high-voltage EV technician before using or charging again.", "ફરી ઉપયોગ અથવા ચાર્જ કરતા પહેલાં લાયક હાઈ-વોલ્ટેજ EV ટેક્નિશિયનથી તપાસ કરાવો.", "दोबारा उपयोग या चार्ज करने से पहले योग्य हाई-वोल्टेज EV तकनीशियन से जाँच करवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Treat an active IMD/isolation warning as a serious high-voltage safety issue. Do not touch the vehicle's exposed electrical parts or attempt measurements.", "સક્રિય IMD/આઇસોલેશન ચેતવણીને ગંભીર હાઈ-વોલ્ટેજ જોખમ માનો. ખુલ્લા વિદ્યુત ભાગો સ્પર્શો નહીં કે માપવાનો પ્રયાસ ન કરો.", "सक्रिय IMD/आइसोलेशन चेतावनी को गंभीर हाई-वोल्टेज जोखिम मानें। खुले विद्युत हिस्से न छुएँ और मापने का प्रयास न करें।")
+            ),
+            correctiveActions = listOf(
+                text("Keep the vehicle out of service and arrange qualified high-voltage inspection. Resume use only after the manufacturer-approved repair and safety checks.", "વાહનનો ઉપયોગ બંધ રાખો અને લાયક હાઈ-વોલ્ટેજ તપાસ કરાવો. ઉત્પાદક માન્ય મરામત અને સુરક્ષા તપાસ પછી જ ફરી વાપરો.", "वाहन का उपयोग रोकें और योग्य हाई-वोल्टेज जाँच करवाएँ। निर्माता-अनुमोदित मरम्मत और सुरक्षा जाँच के बाद ही फिर उपयोग करें।")
             )
         ),
         BatteryErrorEntry(
@@ -211,12 +262,18 @@ object BatteryErrorCatalog {
                 text("Compare the dashboard reading with the approved app and note sudden jumps or unexpected shutdowns.", "ડેશબોર્ડ રીડિંગ માન્ય એપ સાથે સરખાવો અને અચાનક ફેરફાર અથવા અનપેક્ષિત બંધ થવું નોંધો.", "डैशबोर्ड रीडिंग को स्वीकृत ऐप से मिलाएँ और अचानक बदलाव या अनपेक्षित बंद होना लिखें।"),
                 text("Record recent charging/use conditions and any related voltage or BMS warnings.", "તાજેતરની ચાર્જિંગ/ઉપયોગની સ્થિતિ અને સંબંધિત વોલ્ટેજ/BMS ચેતવણીઓ નોંધો.", "हाल की चार्जिंग/उपयोग स्थिति और संबंधित वोल्टेज/BMS चेतावनियाँ लिखें।"),
                 text("Follow only the manufacturer’s SOC calibration instructions; ask a technician if readings remain inconsistent.", "માત્ર ઉત્પાદકની SOC કેલિબ્રેશન સૂચનાઓ અનુસરો; રીડિંગ અસંગત રહે તો ટેક્નિશિયનનો સંપર્ક કરો.", "केवल निर्माता के SOC कैलिब्रेशन निर्देश मानें; रीडिंग असंगत रहे तो तकनीशियन से संपर्क करें।")
+            ),
+            troubleshooting = listOf(
+                text("Compare displayed SOC with the approved app and recent energy use; sudden jumps can indicate estimation, sensing, or communication issues.", "દર્શાવેલ SOC ને માન્ય એપ અને તાજેતરના ઊર્જા વપરાશ સાથે સરખાવો; અચાનક ફેરફાર અંદાજ, સેન્સિંગ અથવા સંચારની સમસ્યા હોઈ શકે.", "दिखाए गए SOC को स्वीकृत ऐप और हाल की ऊर्जा खपत से मिलाएँ; अचानक बदलाव अनुमान, सेंसिंग या संचार समस्या हो सकता है।")
+            ),
+            correctiveActions = listOf(
+                text("Use only manufacturer-documented calibration steps. If readings remain inconsistent, have the BMS, sensors, and vehicle communication checked by a technician.", "માત્ર ઉત્પાદકના દસ્તાવેજિત કેલિબ્રેશન પગલાં વાપરો. રીડિંગ અસંગત રહે તો ટેક્નિશિયન પાસે BMS, સેન્સર અને વાહન સંચાર તપાસાવો.", "केवल निर्माता के दस्तावेज़ित कैलिब्रेशन चरण अपनाएँ। रीडिंग असंगत रहे तो तकनीशियन से BMS, सेंसर और वाहन संचार जँचवाएँ।")
             )
         ),
         BatteryErrorEntry(
             id = "capacity-low",
-            title = text("Capacity Low", "ક્ષમતા ઓછી", "क्षमता कम"),
-            aliases = listOf("low capacity", "reduced range", "battery range low", "capacity loss"),
+            title = text("Capacity Failure", "બેટરી ક્ષમતા નિષ્ફળતા", "बैटरी क्षमता विफलता"),
+            aliases = listOf("capacity low", "low capacity", "reduced range", "battery range low", "capacity loss", "capacity failure", "battery capacity failure"),
             meaning = text(
                 "The battery reports less usable energy or range than expected. This message alone does not determine battery health or remaining life.",
                 "બેટરી અપેક્ષા કરતાં ઓછી ઉપયોગી ઊર્જા અથવા રેન્જ દર્શાવે છે. આ સંદેશથી બેટરીની તંદુરસ્તી અથવા બાકી આયુષ્ય નક્કી થતું નથી.",
@@ -230,6 +287,12 @@ object BatteryErrorCatalog {
                 text("Note the displayed range, charge level, ambient conditions, and recent driving/charging pattern.", "દર્શાવેલી રેન્જ, ચાર્જ સ્તર, આસપાસનું તાપમાન અને તાજેતરની ડ્રાઇવિંગ/ચાર્જિંગ રીત નોંધો.", "दिखाई गई रेंज, चार्ज स्तर, आसपास की स्थिति और हाल का ड्राइविंग/चार्जिंग पैटर्न लिखें।"),
                 text("Compare performance over time under similar conditions with the vehicle manual's guidance.", "વાહન માર્ગદર્શિકા મુજબ સમાન પરિસ્થિતિમાં સમય સાથે કામગીરી સરખાવો.", "वाहन मैनुअल के अनुसार समान परिस्थितियों में समय के साथ प्रदर्शन की तुलना करें।"),
                 text("Ask a qualified technician for a battery health assessment; do not deliberately over-discharge the pack to test it.", "બેટરી આરોગ્ય મૂલ્યાંકન માટે લાયક ટેક્નિશિયનનો સંપર્ક કરો; પરીક્ષણ માટે પેકને જાણીજોઈને વધુ ડિસ્ચાર્જ ન કરો.", "बैटरी स्वास्थ्य जाँच के लिए योग्य तकनीशियन से संपर्क करें; जाँच हेतु पैक को जानबूझकर अधिक डिस्चार्ज न करें।")
+            ),
+            troubleshooting = listOf(
+                text("Check whether reduced range follows temperature, route, load, or charging changes before concluding that capacity has failed.", "ક્ષમતા નિષ્ફળ છે એવું માનતા પહેલાં રેન્જમાં ઘટાડો તાપમાન, માર્ગ, લોડ અથવા ચાર્જિંગ ફેરફાર સાથે સંબંધિત છે કે નહીં તપાસો.", "क्षमता विफल मानने से पहले देखें कि कम रेंज तापमान, मार्ग, लोड या चार्जिंग बदलाव से जुड़ी है या नहीं।")
+            ),
+            correctiveActions = listOf(
+                text("Request a manufacturer-approved battery health/capacity assessment. Replace or repair components only when confirmed by the prescribed diagnostic procedure.", "ઉત્પાદક માન્ય બેટરી આરોગ્ય/ક્ષમતા તપાસ કરાવો. નિર્ધારિત ડાયગ્નોસ્ટિક પ્રક્રિયા ખાતરી કરે ત્યારે જ ભાગ બદલો અથવા સુધરાવો.", "निर्माता-अनुमोदित बैटरी स्वास्थ्य/क्षमता जाँच करवाएँ। निर्धारित डायग्नोस्टिक प्रक्रिया पुष्टि करे तभी पुर्जे बदलें या मरम्मत करें।")
             )
         ),
         BatteryErrorEntry(
@@ -249,6 +312,47 @@ object BatteryErrorCatalog {
                 text("Record the exact warning and temperature shown; compare only with the battery specifications.", "ચોક્કસ ચેતવણી અને દર્શાવેલું તાપમાન નોંધો; માત્ર બેટરી સ્પેસિફિકેશન સાથે સરખાવો.", "सटीक चेतावनी और दिखा तापमान लिखें; केवल बैटरी विनिर्देशों से तुलना करें।"),
                 text("Check user-accessible cooling alerts and follow the vehicle manual; do not open covers or touch cables.", "વપરાશકર્તાને દેખાતી કૂલિંગ ચેતવણીઓ તપાસો અને વાહન માર્ગદર્શિકા અનુસરો; કવર ખોલો કે કેબલ સ્પર્શો નહીં.", "दिखने वाली कूलिंग चेतावनियाँ देखें और वाहन मैनुअल मानें; कवर न खोलें, केबल न छुएँ।"),
                 text("Have a technician verify the sensor and thermal system using the correct service procedure.", "યોગ્ય સર્વિસ પ્રક્રિયા વડે ટેક્નિશિયન પાસે સેન્સર અને થર્મલ સિસ્ટમ તપાસાવો.", "सही सर्विस प्रक्रिया से तकनीशियन द्वारा सेंसर और थर्मल सिस्टम जँचवाएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Compare the displayed reading with other approved vehicle information and note whether the temperature warning persists after following the manual.", "દર્શાવેલ રીડિંગને વાહનની અન્ય માન્ય માહિતી સાથે સરખાવો અને માર્ગદર્શિકા અનુસર્યા પછી ચેતવણી ચાલુ રહે છે કે નહીં નોંધો.", "दिखाई गई रीडिंग की वाहन की अन्य स्वीकृत जानकारी से तुलना करें और मैनुअल मानने के बाद चेतावनी बनी रहती है या नहीं देखें।")
+            ),
+            correctiveActions = listOf(
+                text("Follow the vehicle's thermal warning instructions and arrange technician diagnosis of the sensor, wiring, or cooling system; do not bypass the warning.", "વાહનની થર્મલ ચેતવણીની સૂચનાઓ અનુસરો અને સેન્સર, વાયરિંગ અથવા કૂલિંગ સિસ્ટમનું નિદાન કરાવો; ચેતવણી બાયપાસ ન કરો.", "वाहन की तापमान चेतावनी के निर्देश मानें और सेंसर, वायरिंग या कूलिंग सिस्टम की जाँच करवाएँ; चेतावनी बायपास न करें।")
+            )
+        ),
+        BatteryErrorEntry(
+            id = "eol-testing",
+            title = text("EOL Testing", "EOL અંતિમ ઉત્પાદન પરીક્ષણ", "EOL अंतिम उत्पादन परीक्षण"),
+            aliases = listOf(
+                "EOL",
+                "EOL test",
+                "EOL testing",
+                "end of line",
+                "end-of-line",
+                "end of line test",
+                "end of line testing",
+                "production test",
+                "battery end of line"
+            ),
+            meaning = text(
+                "End-of-line (EOL) testing is the final manufacturer-defined production check of a battery or battery system before it leaves the production line. It is not a universal test; the required sequence and pass limits depend on the exact product and approved test specification.",
+                "End-of-line (EOL) પરીક્ષણ ઉત્પાદન લાઇનમાંથી બેટરી અથવા બેટરી સિસ્ટમ બહાર જાય તે પહેલાંનું ઉત્પાદક દ્વારા નિર્ધારિત અંતિમ ઉત્પાદન પરીક્ષણ છે. આ કોઈ એક સર્વમાન્ય પરીક્ષણ નથી; પગલાં અને પાસ મર્યાદા ચોક્કસ ઉત્પાદન અને માન્ય પરીક્ષણ સ્પેસિફિકેશન પર આધારિત છે.",
+                "End-of-line (EOL) परीक्षण उत्पादन लाइन से बैटरी या बैटरी सिस्टम निकलने से पहले निर्माता द्वारा तय अंतिम उत्पादन जाँच है। यह कोई सार्वभौमिक परीक्षण नहीं है; चरण और पास सीमाएँ उत्पाद तथा स्वीकृत परीक्षण विनिर्देश पर निर्भर करती हैं।"
+            ),
+            causes = listOf(
+                text("A failed or incomplete production check, a test-station/fixture issue, an out-of-spec measurement, or an incomplete test record.", "ઉત્પાદન પરીક્ષણ નિષ્ફળ અથવા અધૂરું હોવું, ટેસ્ટ સ્ટેશન/ફિક્સચરની સમસ્યા, નિર્દિષ્ટ મર્યાદા બહારનું માપ અથવા અધૂરો ટેસ્ટ રેકોર્ડ.", "उत्पादन जाँच विफल या अधूरी होना, टेस्ट स्टेशन/फिक्सचर समस्या, विनिर्देश से बाहर माप या अधूरा परीक्षण रिकॉर्ड।"),
+                text("The term may be used differently by different manufacturers; confirm whether the reported EOL item is a test failure, process status, or a battery end-of-life alert.", "અલગ ઉત્પાદકો આ શબ્દનો અલગ અર્થ વાપરી શકે છે; EOL ટેસ્ટ નિષ્ફળતા, પ્રક્રિયા સ્થિતિ કે બેટરીના અંતિમ આયુષ્યની ચેતવણી છે તે ખાતરી કરો.", "अलग निर्माता इस शब्द का अलग अर्थ ले सकते हैं; पुष्टि करें कि EOL टेस्ट विफलता, प्रक्रिया स्थिति या बैटरी के जीवन-अंत की चेतावनी है।")
+            ),
+            checks = listOf(
+                text("Record the complete test name/code, battery model and serial/lot ID, station ID, timestamp, and failed test step.", "સંપૂર્ણ પરીક્ષણ નામ/કોડ, બેટરી મોડેલ અને સીરીયલ/લોટ ID, સ્ટેશન ID, સમય અને નિષ્ફળ પરીક્ષણ પગલું નોંધો.", "पूरा टेस्ट नाम/कोड, बैटरी मॉडल और सीरियल/लॉट ID, स्टेशन ID, समय और विफल टेस्ट चरण लिखें।"),
+                text("Compare results only with the current approved production test specification and calibration status of the station.", "પરિણામો માત્ર વર્તમાન માન્ય ઉત્પાદન પરીક્ષણ સ્પેસિફિકેશન અને સ્ટેશનની કેલિબ્રેશન સ્થિતિ સાથે સરખાવો.", "परिणामों की तुलना केवल वर्तमान स्वीकृत उत्पादन टेस्ट विनिर्देश और स्टेशन की कैलिब्रेशन स्थिति से करें।"),
+                text("Have authorized production/test personnel review the full log and repeat a test only when the documented procedure permits.", "અધિકૃત ઉત્પાદન/પરીક્ષણ કર્મચારીઓ પાસે સંપૂર્ણ લોગ તપાસાવો અને દસ્તાવેજિત પ્રક્રિયા મંજૂરી આપે ત્યારે જ ફરી પરીક્ષણ કરો.", "अधिकृत उत्पादन/टेस्ट कर्मियों से पूरा लॉग जँचवाएँ और दस्तावेज़ित प्रक्रिया अनुमति दे तभी टेस्ट दोहराएँ।")
+            ),
+            troubleshooting = listOf(
+                text("Separate a device failure from a station, fixture, communication, or calibration issue using the approved fault-isolation procedure. Preserve the original failed record; do not bypass an interlock or force a pass.", "માન્ય ખામી-અલગાવ પ્રક્રિયા વડે ઉપકરણની ખામી અને સ્ટેશન, ફિક્સચર, સંચાર અથવા કેલિબ્રેશનની સમસ્યા અલગ ઓળખો. મૂળ નિષ્ફળ રેકોર્ડ સાચવો; ઇન્ટરલોક બાયપાસ કે જબરદસ્તી પાસ ન કરો.", "स्वीकृत फॉल्ट-आइसोलेशन प्रक्रिया से उपकरण की खराबी को स्टेशन, फिक्सचर, संचार या कैलिब्रेशन समस्या से अलग करें। मूल विफल रिकॉर्ड सुरक्षित रखें; इंटरलॉक बायपास या जबरन पास न करें।")
+            ),
+            correctiveActions = listOf(
+                text("Quarantine a failed unit according to the quality process. Correct a confirmed station issue and rerun only the specified authorized test; repair or rework the battery only under the manufacturer's documented process.", "ગુણવત્તા પ્રક્રિયા મુજબ નિષ્ફળ યુનિટ અલગ રાખો. સ્ટેશનની ખાતરી થયેલી સમસ્યા સુધારી નિર્દિષ્ટ અધિકૃત પરીક્ષણ જ ફરી કરો; બેટરીનું રિપેર અથવા રીવર્ક માત્ર ઉત્પાદકની દસ્તાવેજિત પ્રક્રિયા હેઠળ કરો.", "गुणवत्ता प्रक्रिया के अनुसार विफल यूनिट अलग रखें। स्टेशन की पुष्ट समस्या सुधारकर केवल निर्धारित अधिकृत टेस्ट दोहराएँ; बैटरी की मरम्मत/रीवर्क केवल निर्माता की दस्तावेज़ित प्रक्रिया में करें।")
             )
         )
     )
@@ -270,11 +374,15 @@ object BatteryErrorCatalog {
             emptyMessage = "Enter a battery error code or keyword.",
             noMatchMessage = "No matching battery error was found.",
             noMatchHint = "Codes can vary by manufacturer. Check your battery/vehicle manual or contact a qualified technician.",
+            viewDetails = "Tap a result for detailed guidance.",
+            closeButton = "Close",
             resultCount = { count -> "$count matching topic(s)" },
             meaningHeading = "Meaning",
             causesHeading = "Possible causes",
-            checksHeading = "What to check",
-            safetyHeading = "Safe troubleshooting",
+            checkingProcedureHeading = "Checking procedure",
+            troubleshootingHeading = "Troubleshooting",
+            correctiveActionsHeading = "Corrective actions",
+            safetyHeading = "Safety precautions",
             stopHeading = "Stop testing and contact a qualified technician",
             safetyGuidance = "Do not open the battery pack, touch high-voltage parts, bypass BMS/IMD protections, or probe energized circuits. Use the vehicle manual and have electrical measurements done by a qualified EV technician. Check the cell datasheet and battery specifications for all voltage and temperature limits.",
             stopGuidance = "Stop using and charging the vehicle if a serious warning persists or returns, or if the battery is damaged, swollen, unusually hot, leaking, smells unusual, hisses, sparks, or smokes. Move away and contact emergency services if there is smoke or fire. Do not handle the battery."
@@ -289,11 +397,15 @@ object BatteryErrorCatalog {
             emptyMessage = "બેટરી ભૂલ કોડ અથવા કીવર્ડ લખો.",
             noMatchMessage = "મેળ ખાતી બેટરી ભૂલ મળી નથી.",
             noMatchHint = "કોડ ઉત્પાદક મુજબ બદલાઈ શકે છે. બેટરી/વાહન માર્ગદર્શિકા જુઓ અથવા લાયક ટેક્નિશિયનનો સંપર્ક કરો.",
+            viewDetails = "વિગતવાર માર્ગદર્શન માટે પરિણામ પસંદ કરો.",
+            closeButton = "બંધ કરો",
             resultCount = { count -> "$count મેળ ખાતા વિષય(ઓ)" },
             meaningHeading = "અર્થ",
             causesHeading = "સંભવિત કારણો",
-            checksHeading = "શું તપાસવું",
-            safetyHeading = "સુરક્ષિત મુશ્કેલી નિવારણ",
+            checkingProcedureHeading = "તપાસવાની પ્રક્રિયા",
+            troubleshootingHeading = "સમસ્યા નિવારણ",
+            correctiveActionsHeading = "સુધારાત્મક પગલાં",
+            safetyHeading = "સુરક્ષા સાવચેતીઓ",
             stopHeading = "પરીક્ષણ બંધ કરો અને લાયક ટેક્નિશિયનનો સંપર્ક કરો",
             safetyGuidance = "બેટરી પેક ખોલશો નહીં, હાઈ-વોલ્ટેજ ભાગોને સ્પર્શશો નહીં, BMS/IMD સુરક્ષા બાયપાસ કરશો નહીં અને ચાલુ સર્કિટ પર પ્રોબ ન લગાવો. વાહન માર્ગદર્શિકા અનુસરો અને વિદ્યુત માપ લાયક EV ટેક્નિશિયન પાસે કરાવો. વોલ્ટેજ અને તાપમાનની તમામ મર્યાદા માટે સેલ ડેટાશીટ અને બેટરી સ્પેસિફિકેશન જુઓ.",
             stopGuidance = "ગંભીર ચેતવણી ચાલુ રહે અથવા પાછી આવે, અથવા બેટરી નુકસાન પામેલી, ફૂલેલી, અસામાન્ય રીતે ગરમ, લીક થતી, વિચિત્ર ગંધવાળી, અવાજ કરતી, સ્પાર્ક કરતી કે ધુમાડો કરતી હોય તો વાહનનો ઉપયોગ અને ચાર્જિંગ બંધ કરો. ધુમાડો કે આગ હોય તો દૂર જાઓ અને ઇમરજન્સી સેવાઓનો સંપર્ક કરો. બેટરીને સ્પર્શશો નહીં."
@@ -308,11 +420,15 @@ object BatteryErrorCatalog {
             emptyMessage = "बैटरी त्रुटि कोड या कीवर्ड दर्ज करें।",
             noMatchMessage = "बैटरी त्रुटि से मेल नहीं मिला।",
             noMatchHint = "कोड निर्माता के अनुसार अलग हो सकते हैं। बैटरी/वाहन मैनुअल देखें या योग्य तकनीशियन से संपर्क करें।",
+            viewDetails = "विस्तृत जानकारी के लिए परिणाम चुनें।",
+            closeButton = "बंद करें",
             resultCount = { count -> "$count मिलते-जुलते विषय" },
             meaningHeading = "अर्थ",
             causesHeading = "संभावित कारण",
-            checksHeading = "क्या जाँचें",
-            safetyHeading = "सुरक्षित समस्या निवारण",
+            checkingProcedureHeading = "जाँच प्रक्रिया",
+            troubleshootingHeading = "समस्या निवारण",
+            correctiveActionsHeading = "सुधारात्मक कार्रवाइयाँ",
+            safetyHeading = "सुरक्षा सावधानियाँ",
             stopHeading = "जाँच रोकें और योग्य तकनीशियन से संपर्क करें",
             safetyGuidance = "बैटरी पैक न खोलें, हाई-वोल्टेज हिस्सों को न छुएँ, BMS/IMD सुरक्षा को बायपास न करें और चालू सर्किट पर प्रोब न लगाएँ। वाहन मैनुअल मानें और विद्युत माप योग्य EV तकनीशियन से करवाएँ। वोल्टेज और तापमान की सभी सीमाओं के लिए सेल डेटाशीट और बैटरी विनिर्देश देखें।",
             stopGuidance = "गंभीर चेतावनी बनी रहे या लौटे, या बैटरी क्षतिग्रस्त, फूली हुई, असामान्य रूप से गर्म, रिसती, अजीब गंध वाली, आवाज़ करती, चिंगारी या धुआँ देती हो तो वाहन का उपयोग और चार्जिंग रोकें। धुआँ या आग हो तो दूर जाएँ और आपातकालीन सेवाओं से संपर्क करें। बैटरी को न छुएँ।"
@@ -320,5 +436,8 @@ object BatteryErrorCatalog {
     }
 
     private fun normalize(value: String): String =
-        value.trim().lowercase(Locale.ROOT).replace(Regex("\\s+"), " ")
+        value.lowercase(Locale.ROOT)
+            .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+            .trim()
+            .replace(Regex("\\s+"), " ")
 }
